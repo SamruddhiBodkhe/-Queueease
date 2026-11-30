@@ -1,0 +1,75 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: smart-queue-core-api
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/smartqueue?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=utf8&tinyInt1isBit=false}
+    username: ${DB_USER:queue}
+    password: ${DB_PASSWORD:queue}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+      connection-timeout: 10000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.type.preferred_boolean_jdbc_type: TINYINT
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 3s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when_authorized
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} level=%-5p logger=%logger{40} trace=%X{traceId:-} msg=%m%n"
+  level:
+    root: INFO
+    com.queueease: INFO
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-change-this-secret-key-32b!}
+    access-minutes: ${JWT_ACCESS_MINUTES:30}
+    refresh-days: ${JWT_REFRESH_DAYS:7}
+    guest-minutes: ${JWT_GUEST_MINUTES:240}
+  cors:
+    origins: ${CORS_ORIGINS:http://localhost:*,http://127.0.0.1:*,http://localhost:8088}
+  rate-limit:
+    requests-per-minute: ${TOKEN_RATE_LIMIT:30}
+  scheduling:
+    enabled: true
+  notifications:
+    inbox-key: notifications:inbox
+  instance-id: ${HOSTNAME:core-api}
+
+info:
+  app:
+    name: smart-queue
+    description: Smart queue and token system

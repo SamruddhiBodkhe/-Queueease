@@ -1,0 +1,116 @@
+services:
+  - type: keyvalue
+    name: queueease-redis
+    plan: free
+    region: singapore
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []
+
+  - type: web
+    name: queueease-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./core-api/Dockerfile
+    dockerContext: ./core-api
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xmx192m -XX:+UseSerialGC"
+      - key: DB_POOL_SIZE
+        value: "4"
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://queueease-web.onrender.com
+      - key: WORKER_WAKE_URL
+        value: https://queueease-worker.onrender.com/health
+      - key: REDIS_URL
+        fromService:
+          name: queueease-redis
+          type: keyvalue
+          property: connectionString
+
+  - type: web
+    name: queueease-gateway
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./realtime-gateway/Dockerfile
+    dockerContext: ./realtime-gateway
+    healthCheckPath: /health
+    envVars:
+      - key: CORE_API_URL
+        value: https://queueease-api.onrender.com
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://queueease-web.onrender.com
+      - key: REDIS_URL
+        fromService:
+          name: queueease-redis
+          type: keyvalue
+          property: connectionString
+
+  - type: web
+    name: queueease-worker
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./notification-service/Dockerfile
+    dockerContext: ./notification-service
+    healthCheckPath: /health
+    envVars:
+      - key: DB_SSL
+        value: "true"
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          name: queueease-redis
+          type: keyvalue
+          property: connectionString
+
+  - type: web
+    name: queueease-web
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    healthCheckPath: /
+    envVars:
+      - key: NGINX_RESOLVER
+        value: 1.1.1.1
+      - key: CORE_API_UPSTREAM
+        value: https://queueease-api.onrender.com
+      - key: GATEWAY_UPSTREAM
+        value: https://queueease-gateway.onrender.com
+      - key: CORE_API_HOST_HEADER
+        value: queueease-api.onrender.com
+      - key: GATEWAY_HOST_HEADER
+        value: queueease-gateway.onrender.com

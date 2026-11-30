@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: smart-queue-config
+data:
+  DB_URL: jdbc:mysql://mysql:3306/smartqueue?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=utf8&tinyInt1isBit=false
+  DB_NAME: smartqueue
+  REDIS_HOST: redis
+  REDIS_URL: redis://redis:6379
+  CORE_API_URL: http://core-api:8080
+  CORS_ORIGINS: http://localhost

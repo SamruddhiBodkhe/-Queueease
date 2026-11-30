@@ -1,0 +1,16 @@
+target/
+node_modules/
+dist/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+*.log
+.env
+.env.*
+!.env.example
+coverage/
+.vite/
+*.tsbuildinfo
+k8s/overlays/**/secrets.yaml

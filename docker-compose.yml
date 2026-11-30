@@ -1,0 +1,88 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: smartqueue
+      MYSQL_USER: queue
+      MYSQL_PASSWORD: queue
+      MYSQL_ROOT_PASSWORD: root
+    command: ["--default-time-zone=+05:30", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  core-api:
+    build: ./core-api
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/smartqueue?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=utf8&tinyInt1isBit=false
+      DB_USER: queue
+      DB_PASSWORD: queue
+      REDIS_HOST: redis
+      JWT_SECRET: dev-only-change-this-secret-key-32b!
+      CORS_ORIGINS: http://localhost:*,http://127.0.0.1:*,http://localhost:8088
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  realtime-gateway:
+    build: ./realtime-gateway
+    environment:
+      PORT: 4000
+      REDIS_URL: redis://redis:6379
+      CORE_API_URL: http://core-api:8080
+      JWT_SECRET: dev-only-change-this-secret-key-32b!
+      CORS_ORIGINS: http://localhost:*,http://127.0.0.1:*,http://localhost:8088
+    ports:
+      - "4000:4000"
+    depends_on:
+      - redis
+      - core-api
+
+  notification-service:
+    build: ./notification-service
+    environment:
+      PORT: 4001
+      REDIS_URL: redis://redis:6379
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: queue
+      DB_PASSWORD: queue
+      DB_NAME: smartqueue
+    ports:
+      - "4001:4001"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8088:80"
+    depends_on:
+      - core-api
+      - realtime-gateway
+
+volumes:
+  mysql-data:

@@ -1,0 +1,55 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+patches:
+  - target:
+      kind: Deployment
+      name: core-api
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: core-api
+      spec:
+        replicas: 1
+  - target:
+      kind: Deployment
+      name: realtime-gateway
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: realtime-gateway
+      spec:
+        replicas: 1
+  - target:
+      kind: Deployment
+      name: frontend
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: frontend
+      spec:
+        replicas: 1
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: core-api
+    patch: |-
+      apiVersion: autoscaling/v2
+      kind: HorizontalPodAutoscaler
+      metadata:
+        name: core-api
+      spec:
+        minReplicas: 1
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: realtime-gateway
+    patch: |-
+      apiVersion: autoscaling/v2
+      kind: HorizontalPodAutoscaler
+      metadata:
+        name: realtime-gateway
+      spec:
+        minReplicas: 1

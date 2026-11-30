@@ -54,16 +54,8 @@ services:
     dockerContext: ./realtime-gateway
     healthCheckPath: /health
     envVars:
-      - key: CORE_API_HOST
-        fromService:
-          name: queueease-api
-          type: web
-          property: host
-      - key: CORE_API_PORT
-        fromService:
-          name: queueease-api
-          type: web
-          property: port
+      - key: CORE_API_URL
+        value: https://queueease-api-f1ya.onrender.com
       - key: JWT_SECRET
         sync: false
       - key: CORS_ORIGINS
@@ -120,23 +112,13 @@ services:
     dockerContext: ./frontend
     healthCheckPath: /
     envVars:
-      - key: CORE_API_HOST
-        fromService:
-          name: queueease-api
-          type: web
-          property: host
-      - key: CORE_API_PORT
-        fromService:
-          name: queueease-api
-          type: web
-          property: port
-      - key: GATEWAY_HOST
-        fromService:
-          name: queueease-gateway
-          type: web
-          property: host
-      - key: GATEWAY_PORT
-        fromService:
-          name: queueease-gateway
-          type: web
-          property: port
+      - key: NGINX_RESOLVER
+        value: 1.1.1.1
+      - key: CORE_API_UPSTREAM
+        value: https://queueease-api-f1ya.onrender.com
+      - key: CORE_API_HOST_HEADER
+        value: queueease-api-f1ya.onrender.com
+      - key: GATEWAY_UPSTREAM
+        value: https://queueease-gateway.onrender.com
+      - key: GATEWAY_HOST_HEADER
+        value: queueease-gateway.onrender.com

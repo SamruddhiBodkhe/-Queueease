@@ -9,7 +9,11 @@ import { isPublicRoom, isTokenRoom, roomsForEvent } from "./rooms";
 
 const port = Number(process.env.PORT ?? 4000);
 const redisUrl = process.env.REDIS_URL ?? "redis://127.0.0.1:6379";
-const coreApi = (process.env.CORE_API_URL ?? "http://127.0.0.1:8080").replace(/\/$/, "");
+const coreApi = (
+  process.env.CORE_API_HOST && process.env.CORE_API_PORT
+    ? `http://${process.env.CORE_API_HOST}:${process.env.CORE_API_PORT}`
+    : process.env.CORE_API_URL ?? "http://127.0.0.1:8080"
+).replace(/\/$/, "");
 const jwtSecret = process.env.JWT_SECRET ?? "dev-only-change-this-secret-key-32b!";
 const corsOrigins = (process.env.CORS_ORIGINS ?? "http://localhost:*,http://127.0.0.1:*,http://localhost:8088")
   .split(",")

@@ -34,12 +34,18 @@ public class NotificationPublisher {
             StringRedisTemplate redis,
             ObjectMapper objectMapper,
             AppProperties properties,
-            @Value("${WORKER_WAKE_URL:}") String workerWakeUrl
+            @Value("${WORKER_WAKE_URL:}") String workerWakeUrl,
+            @Value("${WORKER_HOST:}") String workerHost,
+            @Value("${WORKER_PORT:}") String workerPort
     ) {
         this.redis = redis;
         this.objectMapper = objectMapper;
         this.properties = properties;
-        this.workerWakeUrl = workerWakeUrl;
+        if (!workerHost.isBlank() && !workerPort.isBlank()) {
+            this.workerWakeUrl = "http://" + workerHost + ":" + workerPort + "/health";
+        } else {
+            this.workerWakeUrl = workerWakeUrl;
+        }
     }
 
     public void send(QueueToken token, String type, Integer peopleAhead) {

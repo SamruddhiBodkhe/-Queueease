@@ -29,8 +29,16 @@ services:
         sync: false
       - key: CORS_ORIGINS
         value: https://queueease-web.onrender.com
-      - key: WORKER_WAKE_URL
-        value: https://queueease-worker.onrender.com/health
+      - key: WORKER_HOST
+        fromService:
+          name: queueease-worker
+          type: web
+          property: host
+      - key: WORKER_PORT
+        fromService:
+          name: queueease-worker
+          type: web
+          property: port
       - key: REDIS_URL
         fromService:
           name: queueease-redis
@@ -46,8 +54,16 @@ services:
     dockerContext: ./realtime-gateway
     healthCheckPath: /health
     envVars:
-      - key: CORE_API_URL
-        value: https://queueease-api.onrender.com
+      - key: CORE_API_HOST
+        fromService:
+          name: queueease-api
+          type: web
+          property: host
+      - key: CORE_API_PORT
+        fromService:
+          name: queueease-api
+          type: web
+          property: port
       - key: JWT_SECRET
         sync: false
       - key: CORS_ORIGINS
@@ -104,13 +120,23 @@ services:
     dockerContext: ./frontend
     healthCheckPath: /
     envVars:
-      - key: NGINX_RESOLVER
-        value: 1.1.1.1
-      - key: CORE_API_UPSTREAM
-        value: https://queueease-api.onrender.com
-      - key: GATEWAY_UPSTREAM
-        value: https://queueease-gateway.onrender.com
-      - key: CORE_API_HOST_HEADER
-        value: queueease-api.onrender.com
-      - key: GATEWAY_HOST_HEADER
-        value: queueease-gateway.onrender.com
+      - key: CORE_API_HOST
+        fromService:
+          name: queueease-api
+          type: web
+          property: host
+      - key: CORE_API_PORT
+        fromService:
+          name: queueease-api
+          type: web
+          property: port
+      - key: GATEWAY_HOST
+        fromService:
+          name: queueease-gateway
+          type: web
+          property: host
+      - key: GATEWAY_PORT
+        fromService:
+          name: queueease-gateway
+          type: web
+          property: port
